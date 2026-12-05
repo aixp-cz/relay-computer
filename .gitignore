@@ -1,0 +1,14 @@
+ABOUT_ME.*
+KICKOFF.md
+KICKOFF2.md
+setup.sh
+setup.ps1
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+venv/
+.pytest_cache/
+*.log
+Thumbs.db
+.DS_Store

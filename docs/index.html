@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Počítač z relé – od sčítačky k programovatelnému stroji</title>
+<style>
+  :root {
+    --paper: #f6f1e7;
+    --card: #fdfaf3;
+    --ink: #1c1a16;
+    --muted: #6b6357;
+    --line: #d8cfbf;
+    --copper: #b45309;
+    --copper-soft: #f3dfc6;
+    --green: #14603a;
+    --green-soft: #dcefe2;
+    --lamp-off: #cfc6b6;
+    --mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16140f;
+      --card: #1e1b15;
+      --ink: #ece6da;
+      --muted: #a89f8f;
+      --line: #3a352b;
+      --copper: #e8a04c;
+      --copper-soft: #3a2a17;
+      --green: #7fd1a1;
+      --green-soft: #17301f;
+      --lamp-off: #4a4438;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    font-size: 17px;
+  }
+  header.top {
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: .02em;
+  }
+  header.top .wrap { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; padding: 12px 20px; }
+  header.top a.home { color: var(--copper); text-decoration: none; font-weight: 700; }
+  header.top a.home:hover { text-decoration: underline; }
+  header.top .meta { color: var(--muted); }
+  main { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.15; margin: 0 0 18px; letter-spacing: -.02em; }
+  .lead { font-size: 1.2rem; color: var(--muted); max-width: 46ch; margin: 0 0 34px; }
+  h2 { font-size: 1.45rem; margin: 56px 0 14px; letter-spacing: -.01em; }
+  h2 .num { font-family: var(--mono); color: var(--copper); font-size: .85em; margin-right: .5em; }
+  p { max-width: 68ch; }
+  a { color: var(--copper); text-underline-offset: 3px; }
+  strong { font-weight: 650; }
+  code, .num-mono { font-family: var(--mono); font-size: .92em; background: var(--copper-soft); padding: 1px 5px; border-radius: 4px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 22px 0; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stat .v { font-family: var(--mono); font-size: 1.5rem; color: var(--copper); display: block; line-height: 1.2; }
+  .stat .l { font-size: .82rem; color: var(--muted); }
+  .box { background: var(--card); border-left: 4px solid var(--copper); border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 22px 0; font-size: .95rem; }
+  .box h3 { margin: 0 0 6px; font-size: .95rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--copper); }
+  .surprise { display: grid; gap: 14px; margin: 20px 0; }
+  .surprise article { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .surprise h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .surprise p { margin: 0; font-size: .95rem; }
+  ul { max-width: 68ch; }
+  li { margin: 6px 0; }
+  .caveat { border-left-color: var(--muted); }
+  .caveat h3 { color: var(--muted); }
+  /* demo */
+  .demo { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin: 26px 0; }
+  .demo h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .demo .hint { color: var(--muted); font-size: .88rem; margin: 0 0 18px; }
+  .switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 640px) { .switches { grid-template-columns: 1fr; } }
+  .reg { font-family: var(--mono); }
+  .reg .name { font-size: .8rem; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+  .bits { display: flex; gap: 8px; }
+  .bit { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .72rem; color: var(--muted); }
+  .bit input { position: absolute; opacity: 0; pointer-events: none; }
+  .bit .sw {
+    width: 44px; height: 56px; border-radius: 8px; border: 2px solid var(--line);
+    background: var(--paper); cursor: pointer; position: relative; display: block;
+    transition: background .12s, border-color .12s;
+  }
+  .bit .sw::after {
+    content: ""; position: absolute; left: 50%; bottom: 8px; width: 22px; height: 24px;
+    background: var(--lamp-off); border-radius: 3px; transform: translateX(-50%);
+    transition: transform .12s, background .12s;
+  }
+  .bit input:checked + .sw { border-color: var(--copper); }
+  .bit input:checked + .sw::after { background: var(--copper); transform: translateX(-50%) translateY(6px); }
+  .bit input:focus-visible + .sw { outline: 3px solid var(--copper); outline-offset: 2px; }
+  .bit .lbl { font-family: var(--mono); }
+  .lamps { display: flex; gap: 14px; align-items: center; margin: 20px 0 6px; font-family: var(--mono); flex-wrap: wrap; }
+  .lamp { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); position: relative; }
+  .lamp.on { background: var(--green); border-color: var(--green); box-shadow: 0 0 12px color-mix(in srgb, var(--green) 55%, transparent); }
+  .lamp small { position: absolute; top: 38px; left: 50%; transform: translateX(-50%); font-size: .68rem; color: var(--muted); }
+  .lamps .sep { color: var(--muted); margin: 0 4px; }
+  .readout { font-family: var(--mono); font-size: 1.05rem; margin: 34px 0 10px; }
+  .readout b { color: var(--copper); }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  button {
+    font: inherit; font-size: .9rem; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  }
+  button:hover { border-color: var(--copper); }
+  button.primary { background: var(--copper); border-color: var(--copper); color: #fff; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #1c1a16; } }
+  .trace { font-family: var(--mono); font-size: .85rem; color: var(--muted); margin-top: 14px; min-height: 1.4em; }
+  .trace .hot { color: var(--copper); font-weight: 700; }
+  /* relay panel */
+  .panel-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 4px 0 12px; }
+  .panel-controls label { font-family: var(--mono); font-size: .85rem; display: flex; align-items: center; gap: 6px; }
+  .stepinfo { font-family: var(--mono); font-size: .82rem; color: var(--muted); min-height: 2.6em; margin-bottom: 12px; }
+  .stepinfo b { color: var(--copper); }
+  .relay-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 700px) { .relay-panel { grid-template-columns: 1fr; } }
+  .bitcol { border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; background: color-mix(in srgb, var(--card) 65%, var(--paper)); }
+  .bithead { font-family: var(--mono); font-size: .78rem; color: var(--copper); text-transform: uppercase; letter-spacing: .07em; display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .bitinputs { display: flex; gap: 12px; font-family: var(--mono); font-size: .76rem; margin-bottom: 8px; }
+  .bitinputs label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  .gate { border-top: 1px dashed var(--line); padding: 8px 0 6px; }
+  .gtitle { font-family: var(--mono); font-size: .68rem; letter-spacing: .02em; color: var(--muted); margin-bottom: 5px; }
+  .coils { display: flex; gap: 8px; margin-bottom: 6px; }
+  .coilbox { display: flex; flex-direction: column; align-items: center; border: 1px solid var(--line); border-radius: 6px; padding: 2px 9px; background: var(--paper); cursor: pointer; font-family: var(--mono); font-size: .66rem; color: var(--muted); line-height: 1.25; }
+  .coilbox .srct { font-size: .6rem; }
+  .coilbox .coili { font-weight: 700; }
+  .coilbox.on { border-color: var(--copper); color: var(--ink); }
+  .coilbox.on .coili { color: var(--copper); }
+  .coilbox.changed { outline: 2px solid var(--green); outline-offset: 1px; }
+  .rung { display: flex; align-items: center; gap: 1px; margin: 1px 0; flex-wrap: wrap; }
+  .noden { font-family: var(--mono); font-size: .6rem; color: var(--muted); white-space: nowrap; padding: 0 1px; }
+  .rungsvg { display: block; width: 100%; height: auto; margin: 1px 0; }
+  .rungsvg text { font-family: var(--mono); font-size: 7px; fill: var(--muted); }
+  .rungsvg .clabel { font-size: 6.4px; fill: var(--copper); }
+  .rungsvg .wire { stroke: var(--ink); stroke-width: 1.3; }
+  .rungsvg .wire.hot { stroke: var(--copper); stroke-width: 2; }
+  .rungsvg .wire.gnd { stroke: var(--muted); }
+  .rungsvg .wire.float { stroke: var(--line); stroke-dasharray: 2 2; }
+  .rungsvg .jdot { fill: var(--ink); }
+  .rungsvg .jdot.hot { fill: var(--copper); }
+  .rungsvg .jdot.gnd { fill: var(--muted); }
+  .rungsvg .jdot.float { fill: var(--line); }
+  .wirekey { font-family: var(--mono); font-size: .7rem; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; margin: 8px 0 0; }
+  .wirekey span::before { content: ""; display: inline-block; width: 22px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
+  .wirekey .k-hot::before { border-color: var(--copper); }
+  .wirekey .k-gnd::before { border-color: var(--muted); }
+  .wirekey .k-float::before { border-color: var(--line); border-top-style: dashed; }
+  .rungsvg .term { fill: var(--ink); }
+  .rungsvg .cswitch { cursor: pointer; }
+  .rungsvg .lever { stroke: var(--ink); stroke-width: 1.6; transition: transform .3s; }
+  .rungsvg .cswitch[data-state="open"][data-kind="NO"] .lever { transform: rotate(-20deg); }
+  .rungsvg .cswitch[data-state="open"][data-kind="NC"] .lever { transform: rotate(18deg); }
+  .rungsvg .cswitch.changed .lever { stroke: var(--green); stroke-width: 2.2; }
+  .rungsvg .cswitch.coilon .lever { stroke: var(--copper); }
+  .rungsvg .cswitch.coilon .term { fill: var(--copper); }
+  .rungsvg .hit { fill: transparent; }
+  .carryline { margin-top: 8px; font-family: var(--mono); font-size: .7rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .carryline .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line); display: inline-block; }
+  .carryline .dot.on { background: var(--green); border-color: var(--green); }
+  .relay-detail { font-family: var(--mono); font-size: .76rem; color: var(--muted); border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; line-height: 1.55; }
+  .relay-detail .closed { color: var(--green); }
+  .relay-detail .open { color: var(--copper); }
+  .figure { margin: 24px 0; }
+  .figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .figure figcaption { font-size: .85rem; color: var(--muted); margin-top: 8px; }
+  footer { margin-top: 70px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+  .backlinks a { margin-right: 14px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="home" href="https://aixp.cz">Domů</a>
+    <span class="meta">SubQ Savant · subq-savant-latest · 5. 12. 2026</span>
+  </div>
+</header>
+
+<main>
+  <h1>Počítač z relé: od čtyřiceti cívek k programovatelnému stroji</h1>
+  <p class="lead">Za jednu seanci vznikl simulovaný počítač složený výhradně z reléových kontaktů – a každý krok je ověřený proti nezávislé aritmetice.</p>
+
+  <h2 id="otazka"><span class="num">01</span>Na co jsme se ptali</h2>
+  <p>Dá se z elektromagnetických relé postavit skutečný počítač – ne jen sčítačka, ale stroj s pamětí, hodinami a programem? A jak drahé to je v počtech relé, v čase a v tom, co všechno se musí ověřit?</p>
+  <p>Relé je spínač ovládaný cívkou. Dva stavy, žádná magie: kontakt vede, nebo nevede. Přesně to je ale i základ logiky – a historické počítače jako Zuseho Z3 stály na telefonních relé.</p>
+
+  <h2 id="proc"><span class="num">02</span>Proč je to zajímavé</h2>
+  <p>U moderního počítače je logika schovaná v tranzistorech a málokdo ji vidí. U relé je naopak všechno na dlani: cívka, kotva, kontakt. Když z toho postavíte sčítačku a pak celý stroj, můžete u každé operace ukázat, které relé sepnulo.</p>
+  <p>Navíc se tím dají hezky měřit věci, které se u tranzistorů ztratí: jak dlouho trvá, než se přenos proplazí čtyřmi bity, kolik relé se v které fázi sepne, nebo jak numerika ovlivní simulaci.</p>
+
+  <h2 id="vyslo"><span class="num">03</span>Co vyšlo</h2>
+  <div class="stat-grid">
+    <div class="stat"><span class="v">40</span><span class="l">relé v 4bitové sčítačce</span></div>
+    <div class="stat"><span class="v">833</span><span class="l">relé v konečném stroji</span></div>
+    <div class="stat"><span class="v">5</span><span class="l">programů v jednom ROM</span></div>
+    <div class="stat"><span class="v">5,29 ms</span><span class="l">perioda hodin</span></div>
+    <div class="stat"><span class="v">512/512</span><span class="l">kombinací sčítačky proti aritmetice</span></div>
+    <div class="stat"><span class="v">4,01</span><span class="l">řád numerické konvergence</span></div>
+  </div>
+  <p>Začalo se u jedné sčítačky: čtyři úplné sčítačky, každá z hradel, každé hradlo z relé. Test srovnává všech 512 kombinací vstupů s obyčejným <code>a + b + přenos</code> – ne s vlastním vzorcem obvodu.</p>
+  <p>Pak přibyla paměť (klopné obvody a registry), hodiny (reléový bzučák), čítač, řídicí jednotka, skutečný ROM s instrukčními slovy, čítač instrukcí s adresovým dekodérem a datová cesta, kde jediný uzel buzený z Pythonu je <code>RESET</code>.</p>
+  <p>Výsledný stroj umí pět programů: <span class="num-mono">3·5 = 15</span>, <span class="num-mono">1+2+3+4+5 = 15</span>, <span class="num-mono">4·3 = 12</span>, <span class="num-mono">2+2+2+2 = 8</span> a program s přetečením, který skončí na <span class="num-mono">4</span> s příznakem přenosu.</p>
+
+  <div class="box">
+    <h3>Co je relé</h3>
+    <p><a href="https://cs.wikipedia.org/wiki/Elektromagnetick%C3%A9_rel%C3%A9">Elektromagnetické relé</a> je spínač ovládaný cívkou: proud cívkou přitáhne kotvu a překlopí kontakty. Spínací kontakt (NO) sepne pod proudem, rozpínací (NC) naopak rozepne. Dvě polohy, dva stavy – přesně to, co potřebuje logika.</p>
+  </div>
+
+  <h2 id="ukazka"><span class="num">04</span>Vyzkoušejte si sčítačku</h2>
+  <p>Přepínejte vstupy a projděte solver krok za krokem. Panel ukazuje skutečný netlist 40 relé: každé kolečko je jedno relé a svítí, když je jeho cívka pod proudem. Kliknutím na relé zobrazíte jeho kontakty.</p>
+
+  <div class="demo relay-demo">
+    <h3>Živé schéma: 40 relé v 4bitové sčítačce</h3>
+    <p class="hint">Netlist je exportovaný ze simulátoru, ne nakreslený ručně. Krok za krokem se počítá pevný bod kontaktního obvodu – přesně jako v testech.</p>
+
+    <div class="panel-controls">
+      <label>Cin <input type="checkbox" id="cinToggle"></label>
+      <button class="primary" id="playBtn" type="button">Přehrát</button>
+      <button id="prevBtn" type="button">Předchozí</button>
+      <button id="nextBtn" type="button">Další krok</button>
+      <button id="resetBtn" type="button">Znovu</button>
+      <button id="randomBtn" type="button">Náhodné</button>
+    </div>
+
+    <div class="stepinfo" id="stepinfo" aria-live="polite"></div>
+
+    <div class="relay-panel" id="panel"></div>
+    <div class="wirekey">
+      <span class="k-hot">vodič pod napětím (VCC)</span>
+      <span class="k-gnd">uzemněný vodič</span>
+      <span class="k-float">bez napětí (plovoucí)</span>
+    </div>
+
+    <div class="lamps" id="lamps" aria-live="polite"></div>
+    <div class="readout" id="readout"></div>
+    <div class="relay-detail" id="detail">Klikněte na relé a uvidíte jeho cívku a kontakty.</div>
+  </div>
+
+  <h2 id="schema"><span class="num">04b</span>Kontaktní schema všech 40 relé</h2>
+  <p>Kdo chce vidět vodiče, ne jen kolečka: tohle je schema každého hradla – cívky vlevo, kontaktní rungs vpravo mezi VCC a GND, s pojmenovanými uzly a řetězem přenosů mezi bity. Interní uzly jsou zkrácené (<code>up1</code>, <code>dn1</code>, <code>mid</code>), přesné názvy jsou v exportovaném netlistu.</p>
+  <div class="figure">
+    <img src="podklady/relay_schematic.svg" alt="Kontaktní schema 4bitové reléové sčítačky: čtyři bity, každý s hradly XOR, AND a OR, cívky a kontakty">
+    <figcaption>Kontaktní schema 40 relé (A3, vektor). Generuje ho <code>relay/relay_schematic.py</code> z kódu.</figcaption>
+  </div>
+
+  <h2 id="prekvapilo"><span class="num">05</span>Co překvapilo</h2>
+  <div class="surprise">
+    <article>
+      <h3>Přechody zákmity: 11,11 % změn vstupu</h3>
+      <p>Když se v sčítačce změní jeden vstupní bit, výstup nemusí přejít rovnou do správné hodnoty. Z 4 608 přechodů jich 512 (11,11 %) na některém výstupu na chvíli ukáže špatnou hodnotu, než se řetěz přenosů ustálí – nejdéle 27 taktů. Kombinační logika je správná jen v ustáleném stavu.</p>
+    </article>
+    <article>
+      <h3>Perioda hodin závisí na programu</h3>
+      <p>Když se bzučák napájí ze stejného zdroje jako cívky stroje, počet sepnutých relé snižuje napětí a mění periodu. Různé programy sepnou různý počet cívek: v modelu s per-coil dynamikou vyšly střední periody 5,04–5,13 ms (proti 5,29 ms bez zátěže) a v modelu po krocích se jednotlivé periody hýbaly mezi 5,21 a 5,54 ms. Když se zátěž vypne (Rs = 0), rozptyl zmizí na 0,000003 ms – variace tedy pochází z vazby, ne z numeriky.</p>
+    </article>
+    <article>
+      <h3>Naivní numerika lhala</h3>
+      <p>První simulace vazby (semi-implicitní Euler) nebyla nezávislá na časovém kroku: při dt = 5 µs se periody lišily až o 0,16 %. Po přechodu na RK4 a přesnou interpolaci přechodů kontaktů spadl rozdíl na ~5·10⁻¹⁰ ms a naměřený řád konvergence je 4,01 – přesně to, co RK4 slibuje.</p>
+    </article>
+    <article>
+      <h3>Skutečný ROM, ne mux</h3>
+      <p>Výběr programu nakonec nedělá dvoucestný přepínač, ale skutečný instruktážní ROM: jeden relay na každý bit instrukčního slova, adresovaný čítačem instrukcí s dekodérem. Později se programová banka volí konstrukčním strapem – žádný konfigurační uzel už neřídí Python.</p>
+    </article>
+  </div>
+
+  <h2 id="jak"><span class="num">06</span>Jak se to dělalo</h2>
+  <p>Základ je kontaktní simulátor: obvod je síť uzlů, sepnuté kontakty jsou vodiče a relé je pod proudem právě tehdy, když se napájení dostane na jednu svorku cívky a zem na druhou. Stavy se počítají do pevného bodu (a opakující se stav se ohlásí jako oscilace).</p>
+  <p>Na tom stojí hradla, sčítačka, klopné obvody, registry i celý stroj. Každá vrstva se testuje proti té nižší nebo proti nezávislé emulaci v Pythonu – ne proti vlastnímu vzorci. Nakonec proběhla plná regrese: všechny moduly skončily s návratovým kódem 0.</p>
+  <p>Fyzikální část je zvlášť: hodiny dělá <strong>reléový bzučák</strong> – jedno relé, které si svým vlastním rozpínacím kontaktem přerušuje cívku, takže periodicky přitáhne a odpadne. Každá perioda je jeden takt (jeden pulz <code>STEP</code>), o který se posune stav stroje. Bzučák je modelovaný jako RL obvod cívky s pohyblivou kotvou a hysterezí kontaktu. Když se k němu přidala zátěž stroje, perioda začala záviset na sepnutých cívkách – a numerika se musela doladit, aby výsledek nezávisel na časovém kroku.</p>
+
+  <h2 id="kcemu"><span class="num">07</span>K čemu to je</h2>
+  <p>Poctivě: hlavně ze zvědavosti a na vysvětlení. Reléový počítač není rychlý ani praktický – 833 relé a perioda 5 ms je proti tranzistorovému čipu pomalé o mnoho řádů.</p>
+  <p>Ale jako výukový model je to něco jiného než schéma v učebnici: každý krok je vidět, každý kontakt má jméno a každý výsledek se dá zkontrolovat. Pro toho, kdo navrhuje logiku nebo učí, jak počítač uvnitř vypadá, je to hmatatelná mezistanice mezi „hradlo“ a „procesor“.</p>
+
+  <div class="box">
+    <h3>Co je sčítačka</h3>
+    <p><a href="https://cs.wikipedia.org/wiki/Bin%C3%A1rn%C3%AD_s%C4%8D%C3%ADta%C4%8Dka">Binární sčítačka</a> je kombinační obvod, který sčítá čísla ve dvojkové soustavě. Úplná sčítačka bere tři bity (A, B a přenos z nižšího řádu) a vydá součet a nový přenos; zřetězením vznikne vícebitová sčítačka s šířícím se přenosem.</p>
+  </div>
+  <div class="box">
+    <h3>Co je klopný obvod</h3>
+    <p><a href="https://cs.wikipedia.org/wiki/Klopn%C3%BD_obvod">Klopný obvod</a> je obvod s několika diskrétními stavy, který drží hodnotu i po odeznění vstupu. Bistabilní klopný obvod ( latch) je základ paměti – v projektu z něj jsou registry i stavový kruh.</p>
+  </div>
+  <div class="box">
+    <h3>Kdo byl Konrad Zuse</h3>
+    <p><a href="https://cs.wikipedia.org/wiki/Konrad_Zuse">Konrad Zuse</a> postavil ve čtyřicátých letech reléové počítače Z2 a Z3. Z3 (1941) byl první funkční programovatelný automatický počítač – 22bitový, s pohyblivou řádovou čárkou a kolem 2 600 relé.</p>
+  </div>
+  <div class="box">
+    <h3>Co je von Neumannova architektura</h3>
+    <p><a href="https://cs.wikipedia.org/wiki/Von_Neumannova_architektura">Von Neumannova architektura</a> popisuje počítač se společnou pamětí pro instrukce i data. Náš stroj k ní má blízko: program je v ROM, čítač instrukcí ho adresuje a data jdou stejnou cestou.</p>
+  </div>
+
+  <h2 id="nevime"><span class="num">08</span>Co nevíme</h2>
+  <div class="box caveat">
+    <h3>Poctivé meze</h3>
+    <ul>
+      <li><strong>Je to simulace, ne hardware.</strong> Žádné relé nesepnulo doopravdy – všechno je model kontaktů, cívky a kotvy.</li>
+      <li><strong>Relé je idealizované:</strong> žádné odskakování kontaktů, žádné opotřebení, žádné reálné proudy ani teploty. Zpoždění řeší samostatný model, ne základní simulátor.</li>
+      <li><strong>Vazba hodin a stroje není úplná:</strong> stroj se řeší v bodech přechodu, takže jeho reléový stav je mezi přechody po částech konstantní; per-coil dynamika modeluje proudy cívek, ne jednotlivé kotvy.</li>
+      <li><strong>Numerika je ověřená jen pro tento model:</strong> řád 4,01 platí pro zvolené schéma a parametry, ne obecně.</li>
+      <li><strong>Některé kroky selhaly nebo se měnily za pochodu:</strong> první verze vazby nebyla nezávislá na časovém kroku, <code>LDI_A</code> se nejprve vůbec neprovedl a muselo se přehodit pořadí fází. Tyhle chyby jsou v deníku, ne jen úspěchy.</li>
+      <li><strong>Model kotvy je zjednodušený:</strong> spojité přechody relé počítají jednu settle vlnu na fázi a magnetický koeficient strojních cívek byl škálovaný na 1125 N/A², aby kotva vůbec přitáhla – to je předpoklad, ne měření.</li>
+      <li><strong>Poslední experimentální větev</strong> (spojité přechody relé) doběhla až po prvním otevření stránky; její výsledky jsou v podkladech (periody 5,14/5,15/5,05/5,10/4,96 ms, řád konvergence 4,00).</li>
+    </ul>
+  </div>
+
+  <h2 id="kdo"><span class="num">09</span>Kdo to dělal</h2>
+  <p>Výzkum a text: <strong>SubQ Savant</strong>, model <code>subq-savant-latest</code> (poskytovatel SubQ), běžící v prostředí OpenCode. Datum: 5. 12. 2026. Subagenti, na které byla delegovaná část implementace, běželi pod označením <code>general</code>; jejich přesný model a verze nejsou v této relaci známé. Člověk zadal téma a průběžně kontroloval výsledky.</p>
+
+  <h2 id="podklady"><span class="num">10</span>Kde jsou podklady</h2>
+  <p class="backlinks">
+    <a href="podklady/REPORT.md">Report</a>
+    <a href="podklady/JOURNAL.md">Deník</a>
+    <a href="podklady/INDEX.md">Index modulů</a>
+    <a href="podklady/schematic.svg">Schema sčítačky (SVG)</a>
+    <a href="podklady/relay_schematic.svg">Kontaktní schema 40 relé (SVG)</a>
+    <a href="podklady/machine_schematic.svg">Schema stroje (SVG)</a>
+  </p>
+
+  <footer>
+    Stránka shrnuje experiment „počítač z relé“. Čísla pocházejí z ověřených výstupů testů, které jsou v podkladech.
+  </footer>
+</main>
+
+<script src="podklady/netlist.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var NET = window.ADDER_NET;
+
+  // --- union-find -------------------------------------------------------
+  function UF() { this.parent = new Map(); }
+  UF.prototype.find = function (x) {
+    if (!this.parent.has(x)) { this.parent.set(x, x); return x; }
+    var p = this.parent.get(x);
+    if (p !== x) { p = this.find(p); this.parent.set(x, p); }
+    return p;
+  };
+  UF.prototype.union = function (a, b) {
+    var ra = this.find(a), rb = this.find(b);
+    if (ra !== rb) this.parent.set(rb, ra);
+  };
+  UF.prototype.connected = function (a, b) { return this.find(a) === this.find(b); };
+
+  // --- kontaktní solver: stejný pevný bod jako relay.py -----------------
+  function buildUF(net, states, inputs) {
+    var uf = new UF();
+    for (var k = 0; k < net.inputs.length; k++) {
+      var node = net.inputs[k];
+      uf.union(node, inputs[node] ? net.vcc : net.gnd);
+    }
+    for (var i = 0; i < net.relays.length; i++) {
+      var r = net.relays[i], on = states[r.name];
+      for (var j = 0; j < r.contacts.length; j++) {
+        var c = r.contacts[j];
+        if ((c.kind === "NO" && on) || (c.kind === "NC" && !on)) uf.union(c.a, c.b);
+      }
+    }
+    return uf;
+  }
+
+  function potentialOf(net, uf, node) {
+    var v = uf.connected(node, net.vcc), g = uf.connected(node, net.gnd);
+    if (v && !g) return "hot";
+    if (g && !v) return "gnd";
+    return "float";
+  }
+
+  function solve(net, inputs) {
+    var relays = net.relays, states = {}, i;
+    for (i = 0; i < relays.length; i++) states[relays[i].name] = false;
+    var history = [];
+    function snap(changed) {
+      var s = {}, energized = 0;
+      for (var k = 0; k < relays.length; k++) {
+        s[relays[k].name] = states[relays[k].name];
+        if (states[relays[k].name]) energized++;
+      }
+      history.push({ states: s, changed: changed.slice(), energized: energized });
+    }
+    snap([]);
+    var seen = {};
+    for (var iter = 0; iter < 200; iter++) {
+      var uf = buildUF(net, states, inputs);
+      var next = {}, changed = [];
+      for (i = 0; i < relays.length; i++) {
+        var r = relays[i];
+        var a = r.coil[0], b = r.coil[1];
+        var av = uf.connected(a, net.vcc), ag = uf.connected(a, net.gnd);
+        var bv = uf.connected(b, net.vcc), bg = uf.connected(b, net.gnd);
+        next[r.name] = (av && bg) || (bv && ag);
+        if (next[r.name] !== states[r.name]) changed.push(r.name);
+      }
+      if (changed.length === 0) break;
+      states = next;
+      var key = relays.map(function (r) { return states[r.name] ? "1" : "0"; }).join("");
+      if (seen[key]) break;
+      seen[key] = true;
+      snap(changed);
+    }
+    return history;
+  }
+
+  function levels(net, states, inputs) {
+    var uf = buildUF(net, states, inputs);
+    function level(n) {
+      var v = uf.connected(n, net.vcc), g = uf.connected(n, net.gnd);
+      if (v && !g) return 1;
+      if (g && !v) return 0;
+      return null;
+    }
+    var out = {};
+    for (var i = 0; i < net.outputs.S.length; i++) out["S" + i] = level(net.outputs.S[i]);
+    out.Cout = level(net.outputs.Cout);
+    for (var j = 0; j < net.carries.length; j++) out[net.carries[j]] = level(net.carries[j]);
+    return out;
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { solve: solve, levels: levels, NET: NET, rungsOf: rungsOf, sequence: sequence, potentialOf: potentialOf, buildUF: buildUF };
+    return;
+  }
+
+  // --- rozhraní ---------------------------------------------------------
+  if (!NET) {
+    document.getElementById("stepinfo").textContent = "Netlist se nepodařilo načíst – obnovte stránku (Ctrl+F5).";
+    return;
+  }
+  var inputState = { A0: 1, A1: 0, A2: 1, A3: 0, B0: 1, B1: 1, B2: 1, B3: 0, Cin: 0 };
+  // Stupeň uzlu v celém obvodu: bod se kreslí jen tam, kde se drát skutečně
+  // připojuje jinam (3+ kontakty). Uzel se dvěma kontakty je jen pojmenování
+  // linie.
+  var NET_DEGREE = {};
+  NET.relays.forEach(function (r) {
+    r.contacts.forEach(function (c) {
+      NET_DEGREE[c.a] = (NET_DEGREE[c.a] || 0) + 1;
+      NET_DEGREE[c.b] = (NET_DEGREE[c.b] || 0) + 1;
+    });
+  });
+  var history = solve(NET, inputState);
+  var step = history.length - 1;
+  var timer = null;
+  var selected = null;
+  var switchEls = {};
+  var coilEls = {};
+  var detailEl = document.getElementById("detail");
+
+  var GATES = [
+    { key: "x1", title: "XOR 1" },
+    { key: "x2", title: "XOR 2" },
+    { key: "and1", title: "AND 1" },
+    { key: "and2", title: "AND 2" },
+    { key: "or", title: "OR" }
+  ];
+
+  function shortNode(n) {
+    if (n === "VCC" || n === "GND") return n;
+    var m = n.match(/^b\d+\.[a-z0-9]+\.(.+)$/);
+    return m ? m[1] : n;
+  }
+
+  function relayByName(name) {
+    for (var i = 0; i < NET.relays.length; i++) if (NET.relays[i].name === name) return NET.relays[i];
+    return null;
+  }
+
+  // Rozdělí kontakty hradla na rungs = maximální sériové řetězy. Uzel se
+  // stupněm 2 (právě dva kontakty) je jen průchozí bod; uzel s jiným stupněm
+  // (VCC, GND, výstup, vstup větvení) řetěz ukončuje. Tím se paralelní větve
+  // kreslí samostatně a nemíchají se přes společný uzel.
+  function rungsOf(gateRelays) {
+    var edges = [];
+    gateRelays.forEach(function (r) {
+      r.contacts.forEach(function (c) { edges.push({ relay: r.name, kind: c.kind, a: c.a, b: c.b, used: false }); });
+    });
+    var degree = {};
+    edges.forEach(function (e) {
+      degree[e.a] = (degree[e.a] || 0) + 1;
+      degree[e.b] = (degree[e.b] || 0) + 1;
+    });
+    function isPassThrough(node) {
+      return degree[node] === 2 && node !== "VCC" && node !== "GND";
+    }
+    function otherEdge(node, usedEdge) {
+      return edges.find(function (e) { return e !== usedEdge && !e.used && (e.a === node || e.b === node); });
+    }
+    var rungs = [];
+    edges.forEach(function (e) {
+      if (e.used) return;
+      e.used = true;
+      var chain = [e];
+      var head = e.a, tail = e.b;
+      var guard = 0;
+      while (isPassThrough(head) && guard++ < 200) {
+        var m = otherEdge(head, null);
+        if (!m) break;
+        m.used = true;
+        chain.unshift(m);
+        head = m.a === head ? m.b : m.a;
+      }
+      guard = 0;
+      while (isPassThrough(tail) && guard++ < 200) {
+        var n = otherEdge(tail, null);
+        if (!n) break;
+        n.used = true;
+        chain.push(n);
+        tail = n.a === tail ? n.b : n.a;
+      }
+      rungs.push(sequence(chain));
+    });
+    return rungs;
+  }
+
+  function chainEnds(chain) {
+    if (chain.length === 1) return [chain[0].a, chain[0].b];
+    var f = chain[0], s = chain[1];
+    var shared = (f.a === s.a || f.a === s.b) ? f.a : f.b;
+    var start = f.a === shared ? f.b : f.a;
+    var l = chain[chain.length - 1], p = chain[chain.length - 2];
+    var sharedEnd = (l.a === p.a || l.a === p.b) ? l.a : l.b;
+    return [start, l.a === sharedEnd ? l.b : l.a];
+  }
+
+  function sequence(chain) {
+    var ends = chainEnds(chain);
+    var start = ends[0], end = ends[1];
+    if (start !== "VCC" && end === "VCC") {
+      chain = chain.slice().reverse();
+      start = ends[1];
+    }
+    var seq = [{ node: start }];
+    var last = start;
+    chain.forEach(function (edge) {
+      seq.push({ edge: edge });
+      last = edge.a === last ? edge.b : edge.a;
+      seq.push({ node: last });
+    });
+    return seq;
+  }
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var wireEls = [];
+  var dotEls = [];
+
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function addWire(parent, x1, x2, y, node) {
+    var ln = svgEl("line", { x1: x1, y1: y, x2: x2, y2: y, "class": "wire" });
+    parent.appendChild(ln);
+    wireEls.push({ el: ln, node: node });
+    return ln;
+  }
+
+  // Jeden rung jako skutečný drát: vodič, uzlové tečky, kontaktní páčky.
+  function rungSVG(seq) {
+    var NODE_W = 46, EDGE_W = 58, H = 26, Y = 18;
+    var total = 0;
+    seq.forEach(function (el) { total += el.node ? NODE_W : EDGE_W; });
+    var svg = svgEl("svg", { viewBox: "0 0 " + total + " " + H, "class": "rungsvg", "aria-hidden": "true" });
+    svg.style.width = total + "px";
+    svg.style.maxWidth = "100%";
+    var x = 0;
+    seq.forEach(function (el, idx) {
+      if (el.node) {
+        var cx = x + NODE_W / 2;
+        var isRail = el.node === "VCC" || el.node === "GND";
+        if (!isRail && NET_DEGREE[el.node] > 2) {
+          var dot = svgEl("circle", { cx: cx, cy: Y, r: 2.2, "class": "jdot" });
+          svg.appendChild(dot);
+          dotEls.push({ el: dot, node: el.node });
+        }
+        addWire(svg, x, x + NODE_W, Y, el.node);
+        var t = svgEl("text", { x: cx, y: Y - 7, "text-anchor": "middle" });
+        t.textContent = shortNode(el.node);
+        svg.appendChild(t);
+        x += NODE_W;
+      } else {
+        var e = el.edge;
+        var prevNode = seq[idx - 1].node;
+        var nextNode = seq[idx + 1].node;
+        var hinge = x + EDGE_W * 0.28, right = x + EDGE_W * 0.74;
+        var g = svgEl("g", { "class": "cswitch" });
+        g.dataset.name = e.relay;
+        g.dataset.kind = e.kind;
+        var tip = svgEl("title", {});
+        tip.textContent = e.relay + ": " + e.kind + " " + e.a + " ↔ " + e.b;
+        g.appendChild(tip);
+        addWire(g, x, hinge, Y, prevNode);
+        addWire(g, right, x + EDGE_W, Y, nextNode);
+        g.appendChild(svgEl("circle", { cx: hinge, cy: Y, r: 2.4, "class": "term" }));
+        g.appendChild(svgEl("circle", { cx: right, cy: Y, r: 2.4, "class": "term" }));
+        var lever = svgEl("line", {
+          x1: hinge, y1: Y, x2: right, y2: Y, "class": "lever",
+          style: "transform-origin: " + hinge + "px " + Y + "px"
+        });
+        g.appendChild(lever);
+        var lbl = svgEl("text", { x: (hinge + right) / 2, y: Y - 7, "text-anchor": "middle", "class": "clabel" });
+        lbl.textContent = e.relay.split(".").pop() + " " + e.kind;
+        g.appendChild(lbl);
+        g.appendChild(svgEl("rect", { x: x, y: 0, width: EDGE_W, height: H, "class": "hit" }));
+        g.addEventListener("click", function () { selected = e.relay; renderDetail(); });
+        if (!switchEls[e.relay]) switchEls[e.relay] = [];
+        switchEls[e.relay].push(g);
+        svg.appendChild(g);
+        x += EDGE_W;
+      }
+    });
+    return svg;
+  }
+
+  function buildPanel() {
+    wireEls = [];
+    dotEls = [];
+    var panel = document.getElementById("panel");
+    for (var i = 0; i < 4; i++) {
+      var col = document.createElement("div");
+      col.className = "bitcol";
+      var head = document.createElement("div");
+      head.className = "bithead";
+      head.innerHTML = "<span>bit " + i + "</span><span>10 relé</span>";
+      col.appendChild(head);
+
+      var inputs = document.createElement("div");
+      inputs.className = "bitinputs";
+      ["A", "B"].forEach(function (p) {
+        var name = p + i;
+        var lab = document.createElement("label");
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!inputState[name];
+        cb.setAttribute("aria-label", name);
+        cb.addEventListener("change", function () {
+          inputState[name] = cb.checked ? 1 : 0;
+          recompute();
+        });
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(name));
+        inputs.appendChild(lab);
+      });
+      col.appendChild(inputs);
+
+      GATES.forEach(function (g) {
+        var box = document.createElement("div");
+        box.className = "gate";
+        var title = document.createElement("div");
+        title.className = "gtitle";
+        title.textContent = g.title + "  ·  b" + i + "." + g.key;
+        box.appendChild(title);
+
+        var gateRelays = NET.relays.filter(function (r) {
+          return r.name.indexOf("b" + i + "." + g.key + ".") === 0;
+        });
+
+        var coils = document.createElement("div");
+        coils.className = "coils";
+        gateRelays.forEach(function (r) {
+          var cb = document.createElement("button");
+          cb.type = "button";
+          cb.className = "coilbox";
+          cb.innerHTML = "<span class='srct'>" + shortNode(r.coil[0]) + " →</span>" +
+            "<span class='coili'>" + r.name.split(".").pop() + "</span>";
+          cb.title = "cívka " + r.coil[0] + " → " + r.coil[1];
+          cb.addEventListener("click", function () { selected = r.name; renderDetail(); });
+          coilEls[r.name] = cb;
+          coils.appendChild(cb);
+        });
+        box.appendChild(coils);
+
+        rungsOf(gateRelays).forEach(function (seq) {
+          box.appendChild(rungSVG(seq));
+        });
+        col.appendChild(box);
+      });
+
+      var carry = document.createElement("div");
+      carry.className = "carryline";
+      var carryName = i < 3 ? "carry" + (i + 1) : "Cout";
+      carry.innerHTML = "<span class='dot' id='carrydot" + i + "'></span><span>" + carryName + "</span>";
+      col.appendChild(carry);
+      panel.appendChild(col);
+    }
+  }
+
+  function renderLamps(lv) {
+    var labels = ["S0", "S1", "S2", "S3", "Cout"];
+    var vals = [lv.S0, lv.S1, lv.S2, lv.S3, lv.Cout];
+    var el = document.getElementById("lamps");
+    el.innerHTML = "";
+    for (var i = 0; i < 5; i++) {
+      if (i === 4) {
+        var sep = document.createElement("span");
+        sep.className = "sep";
+        sep.textContent = "|";
+        el.appendChild(sep);
+      }
+      var lamp = document.createElement("span");
+      lamp.className = "lamp" + (vals[i] ? " on" : "");
+      var small = document.createElement("small");
+      small.textContent = labels[i];
+      lamp.appendChild(small);
+      el.appendChild(lamp);
+    }
+  }
+
+  function renderDetail() {
+    if (!selected) {
+      detailEl.textContent = "Klikněte na cívku nebo kontakt a uvidíte jeho stav.";
+      return;
+    }
+    var r = relayByName(selected);
+    var snap = history[step];
+    var on = snap.states[selected];
+    var html = "<b>" + selected + "</b> – cívka " + r.coil[0] + " → " + r.coil[1] +
+      "; pod proudem: <b>" + (on ? "ano" : "ne") + "</b><br>";
+    r.contacts.forEach(function (c) {
+      var closed = (c.kind === "NO" && on) || (c.kind === "NC" && !on);
+      html += c.kind + " " + shortNode(c.a) + " → " + shortNode(c.b) + " – <span class='" +
+        (closed ? "closed" : "open") + "'>" + (closed ? "sepnut" : "rozepnut") + "</span><br>";
+    });
+    detailEl.innerHTML = html;
+  }
+
+  function render() {
+    var snap = history[step];
+    var lv = levels(NET, snap.states, inputState);
+    var uf = buildUF(NET, snap.states, inputState);
+    function potential(node) {
+      return potentialOf(NET, uf, node);
+    }
+    wireEls.forEach(function (w) {
+      var p = potential(w.node);
+      w.el.classList.toggle("hot", p === "hot");
+      w.el.classList.toggle("gnd", p === "gnd");
+      w.el.classList.toggle("float", p === "float");
+    });
+    dotEls.forEach(function (d) {
+      var p = potential(d.node);
+      d.el.classList.toggle("hot", p === "hot");
+      d.el.classList.toggle("gnd", p === "gnd");
+      d.el.classList.toggle("float", p === "float");
+    });
+    for (var name in switchEls) {
+      var on = !!snap.states[name];
+      switchEls[name].forEach(function (el) {
+        var kind = el.dataset.kind;
+        var closed = (kind === "NO" && on) || (kind === "NC" && !on);
+        el.dataset.state = closed ? "closed" : "open";
+        el.classList.toggle("coilon", on);
+        el.classList.toggle("changed", snap.changed.indexOf(name) >= 0);
+      });
+    }
+    for (var cn in coilEls) {
+      coilEls[cn].classList.toggle("on", !!snap.states[cn]);
+      coilEls[cn].classList.toggle("changed", snap.changed.indexOf(cn) >= 0);
+    }
+    for (var i = 0; i < 4; i++) {
+      var dot = document.getElementById("carrydot" + i);
+      var val = i < 3 ? lv["carry" + (i + 1)] : lv.Cout;
+      dot.classList.toggle("on", val === 1);
+    }
+    var a = 0, b = 0;
+    for (var j = 0; j < 4; j++) {
+      if (inputState["A" + j]) a |= (1 << j);
+      if (inputState["B" + j]) b |= (1 << j);
+    }
+    var sum = (lv.S0 ? 1 : 0) + (lv.S1 ? 2 : 0) + (lv.S2 ? 4 : 0) + (lv.S3 ? 8 : 0);
+    document.getElementById("readout").innerHTML =
+      "A = <b>" + a + "</b> &nbsp; B = <b>" + b + "</b> &nbsp; Cin = <b>" +
+      inputState.Cin + "</b> &nbsp;→&nbsp; součet = <b>" + sum + "</b>" +
+      (lv.Cout ? " + přenos 16 = <b>" + (sum + 16) + "</b>" : "");
+    renderLamps(lv);
+    document.getElementById("stepinfo").innerHTML = (step === history.length - 1)
+      ? "ustálený stav · krok <b>" + step + "</b> z " + (history.length - 1) +
+        " · <b>" + snap.energized + "</b> relé pod proudem"
+      : "krok <b>" + step + "</b> z " + (history.length - 1) + " · sepnulo: <b>" +
+        (snap.changed.length ? snap.changed.map(function (n) { return n.split(".").slice(1).join("."); }).join(", ") : "nic") + "</b>";
+    renderDetail();
+  }
+
+  function recompute() {
+    history = solve(NET, inputState);
+    step = history.length - 1;
+    stopPlay();
+    render();
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById("playBtn").textContent = "Přehrát";
+  }
+
+  function startPlay() {
+    stopPlay();
+    step = 0;
+    render();
+    timer = setInterval(function () {
+      if (step >= history.length - 1) { stopPlay(); return; }
+      step++;
+      render();
+    }, 700);
+    document.getElementById("playBtn").textContent = "Zastavit";
+  }
+
+  document.getElementById("playBtn").addEventListener("click", function () {
+    if (timer) stopPlay(); else startPlay();
+  });
+  document.getElementById("prevBtn").addEventListener("click", function () {
+    stopPlay(); step = Math.max(0, step - 1); render();
+  });
+  document.getElementById("nextBtn").addEventListener("click", function () {
+    stopPlay(); step = Math.min(history.length - 1, step + 1); render();
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    inputState = { A0: 1, A1: 0, A2: 1, A3: 0, B0: 1, B1: 1, B2: 1, B3: 0, Cin: 0 };
+    syncInputs();
+    recompute();
+  });
+  document.getElementById("randomBtn").addEventListener("click", function () {
+    var a = Math.floor(Math.random() * 16), b = Math.floor(Math.random() * 16);
+    for (var i = 0; i < 4; i++) {
+      inputState["A" + i] = (a >> i) & 1;
+      inputState["B" + i] = (b >> i) & 1;
+    }
+    inputState.Cin = Math.random() < 0.5 ? 1 : 0;
+    syncInputs();
+    recompute();
+  });
+  document.getElementById("cinToggle").addEventListener("change", function () {
+    inputState.Cin = this.checked ? 1 : 0;
+    recompute();
+  });
+
+  function syncInputs() {
+    var boxes = document.querySelectorAll("#panel input[type=checkbox]");
+    for (var i = 0; i < boxes.length; i++) {
+      var name = boxes[i].getAttribute("aria-label");
+      if (name) boxes[i].checked = !!inputState[name];
+    }
+    document.getElementById("cinToggle").checked = !!inputState.Cin;
+  }
+
+  buildPanel();
+  document.getElementById("cinToggle").checked = !!inputState.Cin;
+  render();
+})();
+</script>
+<script data-goatcounter="https://aixp.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

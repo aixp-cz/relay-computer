@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1123" height="794" viewBox="0 0 1123 794">
+<title>Reléový počítač – blokové schéma</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#111111"/></marker></defs>
+<rect x="0" y="0" width="1123" height="794" fill="#ffffff"/>
+<text x="60" y="48" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="26" font-weight="bold" text-anchor="start" fill="#111111">Reléový počítač</text>
+<text x="60" y="76" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="14" font-weight="normal" text-anchor="start" fill="#555555">bzučák taktuje celý stroj · 161 relé · perioda 5 taktů</text>
+<rect x="60" y="104" width="150" height="70" rx="10" fill="#f4f7fb" stroke="#111111" stroke-width="2"/>
+<text x="74" y="130" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="16" font-weight="bold" text-anchor="start" fill="#111111">Bzučák K</text>
+<text x="74" y="150" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="10" font-weight="normal" text-anchor="start" fill="#555555">oscilátor, NC v cívce</text>
+<text x="74" y="165" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="10" font-weight="normal" text-anchor="start" fill="#555555">perioda 5 taktů</text>
+<rect x="250" y="104" width="170" height="70" rx="10" fill="#f4f7fb" stroke="#111111" stroke-width="2"/>
+<text x="264" y="130" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="14" font-weight="bold" text-anchor="start" fill="#111111">Hranový detektor</text>
+<text x="264" y="150" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="10" font-weight="normal" text-anchor="start" fill="#555555">1 pulz / perioda</text>
+<rect x="500" y="104" width="150" height="70" rx="10" fill="#f4f7fb" stroke="#111111" stroke-width="2"/>
+<text x="514" y="130" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="16" font-weight="bold" text-anchor="start" fill="#111111">Invertor</text>
+<text x="514" y="150" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="10" font-weight="normal" text-anchor="start" fill="#555555">PHASE = NOT STEP</text>
+<line x1="210" y1="139" x2="250" y2="139" stroke="#111111" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="420" y1="139" x2="500" y2="139" stroke="#111111" stroke-width="2" marker-end="url(#arrow)"/>
+<circle cx="455" cy="139" r="3" fill="#111111"/>
+<text x="461" y="131" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="bold" text-anchor="start" fill="#111111">STEP</text>
+<path d="M 455 139 V 198 H 210 V 220" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 650 139 H 1090 V 474 H 1043" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="870" y="131" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="bold" text-anchor="start" fill="#111111">PHASE</text>
+<text x="1072" y="492" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="9" font-weight="normal" text-anchor="start" fill="#555555">PHASE</text>
+<rect x="60" y="220" width="300" height="170" rx="10" fill="#f4f7fb" stroke="#111111" stroke-width="2"/>
+<text x="76" y="248" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="18" font-weight="bold" text-anchor="start" fill="#111111">Sekvencer</text>
+<text x="76" y="266" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="10" font-weight="normal" text-anchor="start" fill="#555555">one-hot kruh · master / slave</text>
+<rect x="86" y="278" width="76" height="28" rx="5" fill="#dde7f4" stroke="#111111" stroke-width="1.2"/>
+<text x="124.0" y="297.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">LDI</text>
+<rect x="172" y="278" width="76" height="28" rx="5" fill="#dde7f4" stroke="#111111" stroke-width="1.2"/>
+<text x="210.0" y="297.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">ADD</text>
+<rect x="258" y="278" width="76" height="28" rx="5" fill="#dde7f4" stroke="#111111" stroke-width="1.2"/>
+<text x="296.0" y="297.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">DEC</text>
+<rect x="86" y="314" width="76" height="28" rx="5" fill="#dde7f4" stroke="#111111" stroke-width="1.2"/>
+<text x="124.0" y="333.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">JNZ</text>
+<rect x="172" y="314" width="76" height="28" rx="5" fill="#dde7f4" stroke="#111111" stroke-width="1.2"/>
+<text x="210.0" y="333.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">OUT</text>
+<rect x="258" y="314" width="76" height="28" rx="5" fill="#dde7f4" stroke="#111111" stroke-width="1.2"/>
+<text x="296.0" y="333.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">HLT</text>
+<text x="210" y="370" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="normal" text-anchor="middle" fill="#555555">JNZ větev přes CZ</text>
+<text x="210" y="384" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="9" font-weight="normal" text-anchor="middle" fill="#555555">K = stav, M = další stav</text>
+<line x1="210" y1="390" x2="210" y2="415" stroke="#111111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="218" y="404" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="9" font-weight="normal" text-anchor="start" fill="#555555">stav</text>
+<rect x="60" y="415" width="300" height="145" rx="10" fill="#f4f7fb" stroke="#111111" stroke-width="2"/>
+<text x="76" y="441" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="18" font-weight="bold" text-anchor="start" fill="#111111">Dekodér</text>
+<text x="80" y="462" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="normal" text-anchor="start" fill="#111111">A_LOAD</text>
+<line x1="210" y1="458" x2="660" y2="458" stroke="#111111" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="80" y="484" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="normal" text-anchor="start" fill="#111111">C_LOAD</text>
+<line x1="210" y1="480" x2="660" y2="480" stroke="#111111" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="80" y="506" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="normal" text-anchor="start" fill="#111111">ADD_EN</text>
+<line x1="210" y1="502" x2="660" y2="502" stroke="#111111" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="80" y="528" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="normal" text-anchor="start" fill="#111111">DEC_EN</text>
+<line x1="210" y1="524" x2="660" y2="524" stroke="#111111" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="80" y="550" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="normal" text-anchor="start" fill="#111111">HALT</text>
+<line x1="210" y1="546" x2="210" y2="585" stroke="#111111" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="660" y="220" width="403" height="340" rx="10" fill="#f4f7fb" stroke="#111111" stroke-width="2"/>
+<text x="680" y="246" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="18" font-weight="bold" text-anchor="start" fill="#111111">Datová cesta</text>
+<rect x="680" y="258" width="363" height="48" rx="6" fill="#e9eff8" stroke="#111111" stroke-width="1.2"/>
+<text x="861.5" y="282.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="#111111">4bitová sčítačka</text>
+<text x="861.5" y="299.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="9" font-weight="normal" text-anchor="middle" fill="#555555">ripple carry</text>
+<rect x="680" y="324" width="363" height="44" rx="6" fill="#e9eff8" stroke="#111111" stroke-width="1.2"/>
+<text x="861.5" y="346.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="#111111">Stínový registr</text>
+<text x="861.5" y="363.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="9" font-weight="normal" text-anchor="middle" fill="#555555">5 bitů: součet + přenos</text>
+<rect x="680" y="386" width="172" height="48" rx="6" fill="#e9eff8" stroke="#111111" stroke-width="1.2"/>
+<text x="766.0" y="410.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="#111111">Registr A</text>
+<text x="766.0" y="427.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="9" font-weight="normal" text-anchor="middle" fill="#555555">4 bity</text>
+<rect x="871" y="386" width="172" height="48" rx="6" fill="#e9eff8" stroke="#111111" stroke-width="1.2"/>
+<text x="957.0" y="410.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="#111111">Registr C</text>
+<text x="957.0" y="427.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="9" font-weight="normal" text-anchor="middle" fill="#555555">4 bity</text>
+<rect x="680" y="452" width="172" height="44" rx="6" fill="#e9eff8" stroke="#111111" stroke-width="1.2"/>
+<text x="766.0" y="479.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="#111111">Latch přenosu</text>
+<rect x="871" y="452" width="172" height="44" rx="6" fill="#e9eff8" stroke="#111111" stroke-width="1.2"/>
+<text x="957.0" y="479.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="#111111">Fázová závěrka E/W</text>
+<line x1="860" y1="306" x2="860" y2="324" stroke="#111111" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="760" y1="368" x2="760" y2="386" stroke="#111111" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="960" y1="368" x2="960" y2="386" stroke="#111111" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 680 346 H 670 V 474 H 680" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<line x1="957" y1="452" x2="957" y2="434" stroke="#111111" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<path d="M 871 468 H 861 V 410 H 852" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="880" y="446" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="9" font-weight="normal" text-anchor="middle" fill="#555555">LOAD</text>
+<text x="60" y="609" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="normal" text-anchor="start" fill="#555555">Výstupy</text>
+<rect x="680" y="585" width="110" height="40" rx="5" fill="#dde7f4" stroke="#111111" stroke-width="1.2"/>
+<text x="735.0" y="610.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">A</text>
+<line x1="735" y1="560" x2="735" y2="585" stroke="#111111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="810" y="585" width="110" height="40" rx="5" fill="#dde7f4" stroke="#111111" stroke-width="1.2"/>
+<text x="865.0" y="610.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">C</text>
+<line x1="865" y1="560" x2="865" y2="585" stroke="#111111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="940" y="585" width="110" height="40" rx="5" fill="#dde7f4" stroke="#111111" stroke-width="1.2"/>
+<text x="995.0" y="610.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">OUT</text>
+<line x1="995" y1="560" x2="995" y2="585" stroke="#111111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="150" y="585" width="120" height="40" rx="5" fill="#dde7f4" stroke="#111111" stroke-width="1.2"/>
+<text x="210.0" y="610.0" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">HALT</text>
+<rect x="60" y="650" width="600" height="120" rx="10" fill="#fbfbfb" stroke="#111111" stroke-width="2"/>
+<text x="80" y="676" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="14" font-weight="bold" text-anchor="start" fill="#111111">Legenda</text>
+<line x1="90" y1="706" x2="108" y2="706" stroke="#111111" stroke-width="1.5"/>
+<rect x="108" y="695" width="44" height="22" rx="2" fill="none" stroke="#111111" stroke-width="1.5"/>
+<line x1="152" y1="706" x2="170" y2="706" stroke="#111111" stroke-width="1.5"/>
+<text x="130" y="711" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="13" font-weight="normal" text-anchor="middle" fill="#111111">K</text>
+<text x="130" y="738" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="normal" text-anchor="middle" fill="#555555">cívka relé</text>
+<line x1="230" y1="706" x2="250" y2="706" stroke="#111111" stroke-width="1.5"/>
+<line x1="266" y1="706" x2="286" y2="706" stroke="#111111" stroke-width="1.5"/>
+<line x1="250" y1="706" x2="264" y2="693" stroke="#111111" stroke-width="1.5"/>
+<text x="258" y="738" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="normal" text-anchor="middle" fill="#555555">NO – spínací</text>
+<line x1="350" y1="706" x2="370" y2="706" stroke="#111111" stroke-width="1.5"/>
+<line x1="386" y1="706" x2="406" y2="706" stroke="#111111" stroke-width="1.5"/>
+<line x1="370" y1="706" x2="384" y2="693" stroke="#111111" stroke-width="1.5"/>
+<line x1="378" y1="700" x2="389" y2="689" stroke="#111111" stroke-width="1.5"/>
+<text x="378" y="738" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="11" font-weight="normal" text-anchor="middle" fill="#555555">NC – rozpínací</text>
+<text x="460" y="700" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="10" font-weight="normal" text-anchor="start" fill="#555555">NO sepne pod proudem,</text>
+<text x="460" y="716" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="10" font-weight="normal" text-anchor="start" fill="#555555">NC sepne bez proudu.</text>
+<rect x="700" y="650" width="363" height="120" rx="10" fill="#fbfbfb" stroke="#111111" stroke-width="2"/>
+<text x="720" y="674" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="14" font-weight="bold" text-anchor="start" fill="#111111">Souhrn</text>
+<text x="720" y="698" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">161 relé</text>
+<text x="720" y="718" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="13" font-weight="normal" text-anchor="start" fill="#111111">perioda 5 taktů</text>
+<text x="720" y="738" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="13" font-weight="normal" text-anchor="start" fill="#111111">18 period do HLT</text>
+<text x="720" y="758" font-family="'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace" font-size="13" font-weight="normal" text-anchor="start" fill="#111111">3 * 5 = 15</text>
+</svg>
